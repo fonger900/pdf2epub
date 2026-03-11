@@ -16,9 +16,11 @@ class PDFParser:
             "author": metadata.get("author", "Unknown Author"),
         }
 
-    def to_markdown(self) -> str:
+    def to_markdown(self, image_path: Optional[str] = None) -> str:
         """Extract entire PDF content as Markdown using pymupdf4llm."""
         # This handles multi-column layouts and artifacts automatically
+        if image_path:
+            return pymupdf4llm.to_markdown(self.pdf_path, write_images=True, image_path=image_path)
         return pymupdf4llm.to_markdown(self.pdf_path)
 
     def close(self):

@@ -1,4 +1,7 @@
 from typing import Optional
+import tempfile
+import shutil
+import os
 from pdf2epub.parser import PDFParser
 from pdf2epub.epub_gen import EPUBGenerator
 
@@ -17,22 +20,22 @@ class PDFToEPUBConverter:
         book_title = self.title or metadata["title"]
         book_author = self.author or metadata["author"]
 
-        if progress_callback:
-            progress_callback(10, 100, "Extracting text and layout...")
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            image_dir = os.path.join(tmp_dir, "images")
+            os.makedirs(image_dir, exist_ok=True)
 
-        # 1. PDF -> Markdown
-        markdown_content = parser.to_markdown()
+            if progress_callback:
+                progress_callback(10, 100, "Extracting text and layout (with images)...")
 
-        # Save for debugging if it gets stuck
-        with open("debug_intermediate.md", "w") as f:
-            f.write(markdown_content)
+            # 1. PDF -> Markdown (with images)
+            markdown_content = parser.to_markdown(image_path=image_dir)
 
-        if progress_callback:
-            progress_callback(50, 100, "Generating EPUB with Pandoc...")
+            if progress_callback:
+                progress_callback(50, 100, "Generating EPUB with Pandoc...")
 
-        # 2. Markdown -> EPUB
-        epub_gen = EPUBGenerator(book_title, book_author)
-        epub_gen.generate_from_markdown(markdown_content, self.output_epub)
+            # 2. Markdown -> EPUB
+            epub_gen = EPUBGenerator(book_title, book_author)
+            epub_gen.generate_from_markdown(markdown_content, self.output_epub, resource_path=image_dir)
 
         if progress_callback:
             progress_callback(100, 100, "Done!")
