@@ -22,10 +22,13 @@ def main(input_pdf, output, title, author):
         converter = PDFToEPUBConverter(input_pdf, output, title, author)
 
         with Progress() as progress:
-            task = progress.add_task("[cyan]Converting pages...", total=100)
+            task = progress.add_task("[cyan]Converting PDF...", total=100)
             
-            def progress_callback(current, total):
-                progress.update(task, completed=(current / total) * 100)
+            def progress_callback(current, total, description=None):
+                if description:
+                    progress.update(task, completed=current, description=f"[cyan]{description}")
+                else:
+                    progress.update(task, completed=current)
 
             converter.convert(progress_callback=progress_callback)
 

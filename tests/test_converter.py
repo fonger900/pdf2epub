@@ -9,10 +9,7 @@ class TestPDFToEPUBConverter(unittest.TestCase):
         # Setup mocks
         mock_parser = MockParser.return_value
         mock_parser.get_metadata.return_value = {"title": "Test Title", "author": "Test Author"}
-        mock_parser.extract_content.return_value = [
-            {"page_num": 1, "content": "<h1>Page 1</h1><p>Content 1</p>"},
-            {"page_num": 2, "content": "<h1>Page 2</h1><p>Content 2</p>"}
-        ]
+        mock_parser.to_markdown.return_value = "# Test Markdown"
         
         mock_epub_gen = MockEPUBGen.return_value
 
@@ -22,9 +19,9 @@ class TestPDFToEPUBConverter(unittest.TestCase):
 
         # Assertions
         MockParser.assert_called_once_with("test.pdf")
+        mock_parser.to_markdown.assert_called_once()
         MockEPUBGen.assert_called_once_with("Test Title", "Test Author")
-        self.assertEqual(mock_epub_gen.add_chapter.call_count, 2)
-        mock_epub_gen.generate.assert_called_once_with("test.epub")
+        mock_epub_gen.generate_from_markdown.assert_called_once_with("# Test Markdown", "test.epub")
         mock_parser.close.assert_called_once()
 
 if __name__ == '__main__':

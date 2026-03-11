@@ -1,6 +1,7 @@
 import fitz
+import pymupdf4llm
 import os
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 
 class PDFParser:
     def __init__(self, pdf_path: str):
@@ -15,18 +16,10 @@ class PDFParser:
             "author": metadata.get("author", "Unknown Author"),
         }
 
-    def extract_content(self) -> List[Dict[str, any]]:
-        """Extract text and structure from the PDF."""
-        pages_content = []
-        for page_num in range(len(self.doc)):
-            page = self.doc.load_page(page_num)
-            # Use 'xhtml' to get structured content
-            xhtml = page.get_text("xhtml")
-            pages_content.append({
-                "page_num": page_num + 1,
-                "content": xhtml
-            })
-        return pages_content
+    def to_markdown(self) -> str:
+        """Extract entire PDF content as Markdown using pymupdf4llm."""
+        # This handles multi-column layouts and artifacts automatically
+        return pymupdf4llm.to_markdown(self.pdf_path)
 
     def close(self):
         self.doc.close()

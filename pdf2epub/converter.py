@@ -10,25 +10,31 @@ class PDFToEPUBConverter:
         self.author = author
 
     def convert(self, progress_callback=None):
-        """Perform the conversion process."""
+        """Perform the conversion process using PDF -> Markdown -> EPUB pipeline."""
         parser = PDFParser(self.input_pdf)
         metadata = parser.get_metadata()
 
         book_title = self.title or metadata["title"]
         book_author = self.author or metadata["author"]
 
+        if progress_callback:
+            progress_callback(10, 100, "Extracting text and layout...")
+
+        # 1. PDF -> Markdown
+        markdown_content = parser.to_markdown()
+
+        # Save for debugging if it gets stuck
+        with open("debug_intermediate.md", "w") as f:
+            f.write(markdown_content)
+
+        if progress_callback:
+            progress_callback(50, 100, "Generating EPUB with Pandoc...")
+
+        # 2. Markdown -> EPUB
         epub_gen = EPUBGenerator(book_title, book_author)
+        epub_gen.generate_from_markdown(markdown_content, self.output_epub)
 
-        pages = parser.extract_content()
-        
-        for i, page in enumerate(pages):
-            epub_gen.add_chapter(
-                title=f"Page {page['page_num']}",
-                content=page['content'],
-                file_name=f"page_{page['page_num']}.xhtml"
-            )
-            if progress_callback:
-                progress_callback(i + 1, len(pages))
+        if progress_callback:
+            progress_callback(100, 100, "Done!")
 
-        epub_gen.generate(self.output_epub)
         parser.close()
