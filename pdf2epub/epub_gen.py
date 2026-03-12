@@ -7,7 +7,9 @@ class EPUBGenerator:
         self.title = title
         self.author = author
 
-    def generate_from_markdown(self, markdown_content: str, output_path: str, resource_path: Optional[str] = None):
+    def generate_from_markdown(self, markdown_content: str, output_path: str, 
+                               resource_path: Optional[str] = None,
+                               toc_depth: int = 2):
         """Convert Markdown content to EPUB using Pandoc."""
         
         # Define Pandoc arguments
@@ -16,6 +18,7 @@ class EPUBGenerator:
             f'--metadata=title:{self.title}',
             f'--metadata=author:{self.author}',
             '--toc',  # Automatically generate Table of Contents
+            f'--toc-depth={toc_depth}',
             '--split-level=2' # Use header level 2 as split points for chapters
         ]
 

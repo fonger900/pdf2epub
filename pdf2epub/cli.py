@@ -13,7 +13,8 @@ console = Console()
 @click.option('-a', '--author', help="Author of the book")
 @click.option('--dpi', type=int, default=96, help="DPI for extracted images (default: 96)")
 @click.option('--image-format', type=click.Choice(['png', 'jpg', 'webp']), default='jpg', help="Format for extracted images (default: jpg)")
-def main(input_pdf, output, title, author, dpi, image_format):
+@click.option('--toc-depth', type=int, default=2, help="Depth of Table of Contents (default: 2)")
+def main(input_pdf, output, title, author, dpi, image_format, toc_depth):
     """Convert PDF to EPUB."""
     try:
         if not output:
@@ -21,7 +22,7 @@ def main(input_pdf, output, title, author, dpi, image_format):
 
         console.print(f"[bold blue]Starting conversion of [green]{input_pdf}[/green]...[/bold blue]")
 
-        converter = PDFToEPUBConverter(input_pdf, output, title, author, dpi, image_format)
+        converter = PDFToEPUBConverter(input_pdf, output, title, author, dpi, image_format, toc_depth)
 
         with Progress() as progress:
             task = progress.add_task("[cyan]Converting PDF...", total=100)

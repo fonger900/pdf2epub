@@ -10,13 +10,15 @@ class PDFToEPUBConverter:
                  title: Optional[str] = None, 
                  author: Optional[str] = None,
                  dpi: int = 150,
-                 image_format: str = "png"):
+                 image_format: str = "png",
+                 toc_depth: int = 2):
         self.input_pdf = input_pdf
         self.output_epub = output_epub
         self.title = title
         self.author = author
         self.dpi = dpi
         self.image_format = image_format
+        self.toc_depth = toc_depth
 
     def convert(self, progress_callback=None):
         """Perform the conversion process using PDF -> Markdown -> EPUB pipeline."""
@@ -45,7 +47,12 @@ class PDFToEPUBConverter:
 
             # 2. Markdown -> EPUB
             epub_gen = EPUBGenerator(book_title, book_author)
-            epub_gen.generate_from_markdown(markdown_content, self.output_epub, resource_path=image_dir)
+            epub_gen.generate_from_markdown(
+                markdown_content, 
+                self.output_epub, 
+                resource_path=image_dir,
+                toc_depth=self.toc_depth
+            )
 
         if progress_callback:
             progress_callback(100, 100, "Done!")
