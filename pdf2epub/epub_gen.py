@@ -19,7 +19,7 @@ class EPUBGenerator:
             f'--metadata=author:{self.author}',
             '--toc',  # Automatically generate Table of Contents
             f'--toc-depth={toc_depth}',
-            '--split-level=2' # Use header level 2 as split points for chapters
+            '--split-level=2'
         ]
 
         if resource_path:
