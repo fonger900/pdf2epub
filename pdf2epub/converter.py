@@ -6,11 +6,17 @@ from pdf2epub.parser import PDFParser
 from pdf2epub.epub_gen import EPUBGenerator
 
 class PDFToEPUBConverter:
-    def __init__(self, input_pdf: str, output_epub: str, title: Optional[str] = None, author: Optional[str] = None):
+    def __init__(self, input_pdf: str, output_epub: str, 
+                 title: Optional[str] = None, 
+                 author: Optional[str] = None,
+                 dpi: int = 150,
+                 image_format: str = "png"):
         self.input_pdf = input_pdf
         self.output_epub = output_epub
         self.title = title
         self.author = author
+        self.dpi = dpi
+        self.image_format = image_format
 
     def convert(self, progress_callback=None):
         """Perform the conversion process using PDF -> Markdown -> EPUB pipeline."""
@@ -28,7 +34,11 @@ class PDFToEPUBConverter:
                 progress_callback(10, 100, "Extracting text and layout (with images)...")
 
             # 1. PDF -> Markdown (with images)
-            markdown_content = parser.to_markdown(image_path=image_dir)
+            markdown_content = parser.to_markdown(
+                image_path=image_dir, 
+                dpi=self.dpi, 
+                image_format=self.image_format
+            )
 
             if progress_callback:
                 progress_callback(50, 100, "Generating EPUB with Pandoc...")
